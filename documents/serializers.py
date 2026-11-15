@@ -53,8 +53,7 @@ class DocumentSerializer(serializers.ModelSerializer):
         extra_kwargs = {
             "document_type": {
                 "help_text": (
-                    "Kind of document: student_id, affidavit, guarantor_form, "
-                    "other_letter, national_id or guarantor_id."
+                    "Kind of document: student_id or national_id ."
                 ),
             },
             "loan_application": {
@@ -67,8 +66,7 @@ class DocumentSerializer(serializers.ModelSerializer):
                 "required": False,
                 "allow_null": True,
             },
-            # Upload-only: the raw storage URL is never returned. Files are
-            # reached through the protected download_url instead.
+
             "file": {
                 "write_only": True,
                 "help_text": f"The document file ({ALLOWED_FILES_TEXT}).",

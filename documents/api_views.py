@@ -433,3 +433,107 @@ class DocumentDownloadAPIView(APIView):
                 else "application/octet-stream"
             ),
         )
+
+@extend_schema_view(
+    put=extend_schema(
+        tags=[STUDENT_TAG],
+        summary="Update my submitted document",
+        description="Allows a student to update their own pending document.",
+        request=DocumentSerializer,
+        responses={
+            200: DocumentSerializer,
+            400: OpenApiResponse(description="Invalid document information."),
+            401: UNAUTHENTICATED,
+            403: STUDENTS_ONLY,
+            404: OpenApiResponse(description="Document not found or not editable."),
+        },
+    ),
+    patch=extend_schema(
+        tags=[STUDENT_TAG],
+        summary="Update my submitted document",
+        description="Allows a student to update their own pending document.",
+        request=DocumentSerializer,
+        responses={
+            200: DocumentSerializer,
+            400: OpenApiResponse(description="Invalid document information."),
+            401: UNAUTHENTICATED,
+            403: STUDENTS_ONLY,
+            404: OpenApiResponse(description="Document not found or not editable."),
+        },
+    ),
+    delete=extend_schema(
+        tags=[STUDENT_TAG],
+        summary="Delete my submitted document",
+        description="Allows a student to delete their own pending document.",
+        responses={
+            200: OpenApiTypes.OBJECT,
+            401: UNAUTHENTICATED,
+            403: STUDENTS_ONLY,
+            404: OpenApiResponse(description="Document not found or not editable."),
+        },
+    ),
+)
+class StudentDocumentUpdateDeleteAPIView(generics.RetrieveUpdateDestroyAPIView):
+    serializer_class = DocumentSerializer
+    permission_classes = [IsStudent]
+    parser_classes = [
+        parsers.MultiPartParser,
+        parsers.FormParser,
+    ]
+    http_method_names = ["put", "patch", "delete", "options"]
+
+    def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return Document.objects.none()
+
+        return Document.objects.filter(
+            student=self.request.user,
+            status="pending",
+        )
+
+    def update(self, request, *args, **kwargs):
+        instance = self.get_object()
+
+        allowed_fields = ("document_type", "file")
+        data = {
+            field: request.data.get(field)
+            for field in allowed_fields
+            if field in request.data
+        }
+
+        if not data:
+            return Response(
+                {"error": "Provide document_type or file to update."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        old_file = instance.file
+
+        serializer = self.get_serializer(
+            instance,
+            data=data,
+            partial=True,
+        )
+        serializer.is_valid(raise_exception=True)
+        serializer.save(
+            student=request.user,
+            status="pending",
+        )
+
+        if "file" in data and old_file and old_file.name != instance.file.name:
+            old_file.delete(save=False)
+
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+    def destroy(self, request, *args, **kwargs):
+        instance = self.get_object()
+
+        if instance.file:
+            instance.file.delete(save=False)
+
+        instance.delete()
+
+        return Response(
+            {"message": "Document deleted successfully."},
+            status=status.HTTP_200_OK,
+        )

@@ -6,11 +6,8 @@ class Document(models.Model):
 
     DOCUMENT_TYPES = [
         ("student_id", "Student ID"),
-        ("affidavit", "Affidavit Form"),
-        ("guarantor_form", "Guarantor Form"),
-        ("other_letter", "Other Letter"),
         ("national_id", "National ID"),
-        ("guarantor_id", "Guarantor ID"),
+        
     ]
 
     STATUS_CHOICES = [
