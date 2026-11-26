@@ -11,9 +11,7 @@ from bonds.models import Bond
 
 from .models import Document, Notification
 
-# Document types a student must have verified before a bond is generated.
-# All other types (affidavit, guarantor_form, guarantor_id, other_letter)
-# are optional. Edit this tuple to change the rule.
+
 COMPULSORY_DOCUMENT_TYPES = (
     "student_id",
     "national_id",
