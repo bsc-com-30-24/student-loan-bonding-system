@@ -2,10 +2,7 @@ from rest_framework.permissions import BasePermission
 
 from authentication.models import UserProfile, get_user_role
 
-# Roles allowed to review (verify / reject / preview / download any) student documents.
-# Django staff users are always allowed too, so the Django admin preview keeps working.
-# To let loan board officers review documents as well, add
-# UserProfile.Role.LOAN_BOARD_OFFICER to this set.
+
 REVIEWER_ROLES = frozenset({UserProfile.Role.UNIVERSITY_ADMIN})
 
 
