@@ -219,10 +219,14 @@ SPECTACULAR_SETTINGS = {
         'LoanStatusEnum': 'authentication.models.LoanApplication.Status',
         'DocumentStatusEnum': 'documents.models.Document.STATUS_CHOICES',
     },
+    # Runs before the schema is built: removes the students and loans
+    # endpoints from Swagger (they still work, they are just not listed).
+    'PREPROCESSING_HOOKS': [
+        'config.schema_hooks.hide_students_and_loans',
+    ],
     # Hooks run in this order. The last one decides the final group names
-    # and their order in Swagger: Authentication, Students, Loan
-    # Applications, Documents - Student, Documents - Admin, Notifications,
-    # Bonds, Agreements.
+    # and their order in Swagger: Authentication, Documents - Student,
+    # Documents - Admin, Notifications, Bonds, Agreements.
     'POSTPROCESSING_HOOKS': [
         'drf_spectacular.hooks.postprocess_schema_enums',
         'authentication.schema.order_tags',

@@ -104,3 +104,6 @@ def tag_authentication_endpoints(result, generator, request, public):
     ]
 
     return result
+def hide_students_and_loans(endpoints, **kwargs):
+    hidden = ("/api/students/", "/api/loans/")
+    return [e for e in endpoints if not e[0].startswith(hidden)]
